@@ -1243,8 +1243,268 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
       <ul id="pendingList"></ul>
       </div>
 
-       
+ 
+ <!-- ============  -------------------------------------- Live Gold Rate Tracker Code Start ------------------------------------------- ====================== -->
+ 
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Gold Rate (India) - Single Row</title>
+  <style>
+  
+    .gold-widget {
+      background: transparent;
+      border: 1px solid #d5c283;
+      border-radius: 12px;
+      padding: 20px;
+      width: 480px;
+      max-width: 95vw;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+    .gold-widget h4 {
+      margin: 0 0 5px 0;
+      color: #d4af37;
+      text-align: center;
+      font-size: 20px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 12px;
+      color: #aaaaaa;
+      margin-bottom: 18px;
+    }
+    .rates-single-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 8px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 10px;
+    }
+    .rate-row {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8px 6px;
+      border-right: 1px solid #333;
+    }
+    .rate-row:last-child {
+      border-right: none;
+    }
+    .karat {
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .karat span {
+      display: block;
+      font-size: 11px;
+      color: #888;
+      font-weight: normal;
+      margin-top: 2px;
+    }
+    .price {
+      font-size: 15px;
+      font-weight: bold;
+      color: #4caf50;
+      margin-top: 8px;
+      white-space: nowrap;
+    }
+    .status {
+      text-align: center;
+      font-size: 11px;
+      color: #777;
+      margin-top: 12px;
+    }
+    .cal-toggle {
+      display: block;
+      margin: 10px auto 0;
+      background: transparent;
+      border: 1px solid #444;
+      color: #ccc;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cal-toggle:hover {
+      border-color: #d4af37;
+      color: #d4af37;
+    }
+    .cal-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #333;
+      text-align: center;
+    }
+    .cal-box input {
+      width: 140px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #555;
+      background: #141414;
+      color: #fff;
+      font-size: 13px;
+    }
+    .cal-box button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #d4af37;
+      color: #121212;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .cal-reset {
+      background: #333 !important;
+      color: #eee !important;
+      font-weight: normal !important;
+    }
+    .cal-info {
+      font-size: 10px;
+      color: #888;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="gold-widget">
+  <h4>Live Gold Rate (India)</h4>
+  <div class="subtitle">Price per 10 Grams (INR)</div>
+
+  <div class="rates-single-row">
+    <div class="rate-row">
+      <div class="karat">24 Karat <span>99.9% Pure</span></div>
+      <div class="price" id="rate-24k">Loading...</div>
+    </div>
+
+    <div class="rate-row">
+      <div class="karat">22 Karat <span>91.6% Hallmark</span></div>
+      <div class="price" id="rate-22k">Loading...</div>
+    </div>
+
+    <div class="rate-row">
+      <div class="karat">18 Karat <span>75.0% Pure</span></div>
+      <div class="price" id="rate-18k">Loading...</div>
+    </div>
   </div>
+
+  <div class="status" id="last-updated">Fetching live market rates...</div>
+  <button class="cal-toggle" onclick="toggleCalBox()">Calibrate Rate</button>
+
+  <div class="cal-box" id="cal-box">
+    <input type="number" id="target-24k" placeholder="24K rate (e.g. 129520)" />
+    <button onclick="saveCalibration()">Save</button>
+    <button class="cal-reset" onclick="resetCalibration()">Reset</button>
+    <div class="cal-info" id="cal-status"></div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'gold_widget_multiplier_v1';
+  let latestBaseRate24k = null;
+
+  function getMultiplier() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = parseFloat(saved);
+    return (!isNaN(parsed) && parsed > 0.5 && parsed < 2.5) ? parsed : 1.188;
+  }
+
+  function updateCalStatusText() {
+    const mult = getMultiplier();
+    document.getElementById('cal-status').innerText = 'Active factor: ' + mult.toFixed(4);
+  }
+
+  function toggleCalBox() {
+    const box = document.getElementById('cal-box');
+    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    updateCalStatusText();
+  }
+
+  function saveCalibration() {
+    const targetVal = parseFloat(document.getElementById('target-24k').value);
+    if (!latestBaseRate24k || isNaN(targetVal) || targetVal <= 0) {
+      document.getElementById('cal-status').innerText = 'Pehle rate load hone dein ya sahi number dalein.';
+      return;
+    }
+    const newMultiplier = targetVal / latestBaseRate24k;
+    localStorage.setItem(STORAGE_KEY, newMultiplier.toString());
+    updateCalStatusText();
+    renderRates();
+  }
+
+  function resetCalibration() {
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('target-24k').value = '';
+    updateCalStatusText();
+    renderRates();
+  }
+
+  function renderRates() {
+    if (!latestBaseRate24k) return;
+    const multiplier = getMultiplier();
+    const rate24kPer10g = latestBaseRate24k * multiplier;
+    const rate22kPer10g = rate24kPer10g * 0.916;
+    const rate18kPer10g = rate24kPer10g * 0.750;
+
+    const formatINR = (num) => '₹' + Math.round(num).toLocaleString('en-IN');
+
+    document.getElementById('rate-24k').innerText = formatINR(rate24kPer10g);
+    document.getElementById('rate-22k').innerText = formatINR(rate22kPer10g);
+    document.getElementById('rate-18k').innerText = formatINR(rate18kPer10g);
+  }
+
+  async function fetchGoldRates() {
+    try {
+      const goldRes = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+      const goldData = await goldRes.json();
+      const goldUsdPerOz = parseFloat(goldData.price);
+
+      let usdToInr = 93.0;
+      try {
+        const forexRes = await fetch('https://open.er-api.com/v6/latest/USD');
+        const forexData = await forexRes.json();
+        if (forexData && forexData.rates && forexData.rates.INR) {
+          usdToInr = forexData.rates.INR;
+        }
+      } catch (e) {
+        const backupForex = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+        const backupData = await backupForex.json();
+        if (backupData && backupData.usd && backupData.usd.inr) {
+          usdToInr = backupData.usd.inr;
+        }
+      }
+
+      latestBaseRate24k = ((goldUsdPerOz * usdToInr) / 31.1034768) * 10;
+      renderRates();
+
+      const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('last-updated').innerText = 'Live Updated at ' + now;
+
+    } catch (error) {
+      document.getElementById('last-updated').innerText = 'Network error. Retrying...';
+      console.error(error);
+    }
+  }
+
+  updateCalStatusText();
+  fetchGoldRates();
+  setInterval(fetchGoldRates, 30000);
+</script>
+
+</body>
+</html>
+ <!-- ============  -------------------------------------- Live Gold Rate Tracker Code Stop ------------------------------------------- ====================== -->
+ 
+    </div>
 <!-- ============  Right Side Section stop ====================== -->
 
 </div>
