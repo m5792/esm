@@ -989,30 +989,8 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 
 <div id="noteContent10" class="noteContent">
   
-  <style>
-button { padding: 5px 10px; cursor: pointer; }
-.schedule-row { background-color: #f9f9f9; display: none; }
-/* Closed row red */
-.closed-loan { background-color: #ffcccc; }
-/* Summary box */
-.summary-box {
-    border: 2px solid #333;
-    padding: 10px;
-    margin-bottom: 15px;
-    background: #f5f5f5;
-    font-weight: bold;
-}
-</style>
+<iframe  src="https://m5792.github.io/esm/Loanview.html"  width="100%"  height="800px"  title="Mera Webpage Frame"style="border: none;"></iframe>
 
-<h1>Live EMI Summary with Repayment Schedule</h1>
-<div class="summary-box" id="summaryBox">Loading...</div>
-<table><thead><tr>
-<th>Firm Name</th><th>Loan No</th><th>Loan Type</th><th>Start EMI Date</th><th>Loan Amount</th><th>ROI (%)</th><th>EMI</th><th>No of Month</th><th>Status</th><th>Principal Paid</th><th>Interest Paid</th><th>Remaining Principal</th><th>No of EMI Balance</th><th>Total EMI Remaining</th><th>Schedule</th>
-</tr>
-</thead>
-
-<tbody id="loan-table-body"></tbody>
-</table>
 </div>
   <!-- ===== toggleNote BUTTON 10  stop xxx ===== -->
 
@@ -1021,71 +999,1020 @@ button { padding: 5px 10px; cursor: pointer; }
 
 <div id="noteContent12" class="noteContent">
   
-  <div style="
-display:flex;
-flex-wrap:wrap;
-gap:10px;
-align-items:center;
-border:2px solid #333;
-padding:12px;
-margin-bottom:20px;
-border-radius:10px;
-background:#f9fbfc;
-box-shadow:0 2px 8px rgba(0,0,0,0.1);
-">
-<label>Select Gold Carat:</label>
-<select id="carat" onchange="showDetails()" style="padding:6px; border-radius:6px; border:1px solid #ccc;">
-    <option value="">--Select--</option>
-    <option value="24">24K</option>
-    <option value="22">22K</option>
-    <option value="18">18K</option>
-</select>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Gold Rate & Gold Rate Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .app-shell {
+      max-width: 1050px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
+    /* Top Live Rate Banner (Single Row 24K, 22K, 18K) */
+    .live-banner {
+      background: #1a1c20;
+      color: #fff;
+      border: 1.5px solid #d4af37;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+    .live-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .live-title {
+      margin: 0;
+      color: #f5cf5b;
+      font-size: 1.25em;
+    }
+    .live-sub {
+      font-size: 0.8em;
+      color: #b5bac4;
+    }
+    .live-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: #272b32;
+      color: #f1f5f9;
+      border: 1px solid #454c59;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.8em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn:hover {
+      border-color: #f5cf5b;
+      color: #f5cf5b;
+    }
+    .pill-btn.primary {
+      background: #d4af37;
+      color: #121212;
+      border-color: #d4af37;
+      font-weight: 600;
+    }
 
+    /* Single Row Karat Cards */
+    .karat-single-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .karat-card {
+      flex: 1 1 0;
+      background: #23262d;
+      border: 1px solid #353a45;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .karat-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+    .karat-purity {
+      display: block;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .karat-price-10g {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #4ade80;
+      margin-top: 10px;
+      white-space: nowrap;
+    }
+    .karat-price-1g {
+      font-size: 0.78rem;
+      color: #d1d5db;
+      margin-top: 4px;
+    }
 
-<br>
+    .cal-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #3d4350;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .cal-controls input {
+      width: 175px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #525866;
+      background: #14161a;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .cal-meta {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
 
-<label>Weight (grams):</label>
-<input type="number" id="grams" oninput="calculateGoldRate()" style="padding:6px; border-radius:6px; border:1px solid #ccc;">
-<label>Rate (per gram):</label>
-<input type="number" id="rate" oninput="calculateGoldRate()" style="padding:6px; border-radius:6px; border:1px solid #ccc;">
-<label>Making Charge (%):</label>
-<input type="number" id="making" oninput="calculateGoldRate()" style="padding:6px; border-radius:6px; border:1px solid #ccc;">
+    /* Graph Section */
+    .graph-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    .graph-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .graph-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #1e293b;
+    }
+    .graph-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .g-tab {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 16px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .g-tab.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4f46e5;
+    }
+    #rateTrendCanvas {
+      width: 100%;
+      height: 210px;
+      display: block;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .graph-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
 
+    /* Calculator Container */
+    .main-container {
+      background: #fff;
+      padding: 28px;
+      border-radius: 16px;
+      border: 2px solid #4e4d4d;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+    }
+    .calculator-left {
+      flex: 1;
+      min-width: 310px;
+    }
+    .calculator-right {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fafbfc;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #eaeaea;
+    }
+    h2 {
+      margin-top: 0;
+      color: #222;
+      font-size: 1.45em;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-weight: 700;
+      font-size: 0.92em;
+      color: #444;
+      margin-bottom: 10px;
+    }
+    .quality-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .q-btn {
+      padding: 8px 20px;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #555;
+      transition: all 0.2s;
+    }
+    .q-btn.active {
+      border-color: #4f46e5;
+      color: #4f46e5;
+      background: #eef2ff;
+    }
+    .rate-inputs-container {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .rate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88em;
+      color: #475569;
+    }
+    .rate-row:last-child {
+      margin-bottom: 0;
+    }
+    .rate-row input {
+      width: 130px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      text-align: right;
+      font-size: 0.92em;
+    }
+    .rate-row input[readonly] {
+      background-color: #f1f0f0;
+      color: #313131;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+    .gst-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .gst-btn {
+      padding: 8px 16px;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9em;
+      color: #555;
+    }
+    .gst-btn.active {
+      border-color: #333;
+      background: #333;
+      color: #fff;
+    }
+    .extra-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.9em;
+    }
+    .breakdown {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 14px;
+      margin-top: 14px;
+      width: 100%;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.95em;
+      color: #555;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      font-weight: 700;
+      font-size: 1.2em;
+      color: #111;
+    }
+    .note {
+      font-size: 0.76em;
+      color: #777;
+      margin-top: 14px;
+      line-height: 1.45;
+      text-align: center;
+    }
 
+    /* Pie / Donut Chart */
+    .chart-placeholder {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: conic-gradient(#4f46e5 0deg 200deg, #10b981 200deg 280deg, #f59e0b 280deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .chart-inner {
+      width: 106px;
+      height: 106px;
+      background: #fafbfc;
+      border-radius: 50%;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78em;
+      color: #555;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-base { background: #4f46e5; }
+    .dot-making { background: #10b981; }
+    .dot-gst { background: #f59e0b; }
+    .right-total-label {
+      font-size: 0.85em;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .right-total-val {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #111;
+    }
 
+    /* Popup Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      font-size: 1.6em;
+      cursor: pointer;
+      color: #666;
+    }
+    .modal-content h3 {
+      color: #222;
+      margin-top: 0;
+    }
+    .chem-details {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+    .gold-type-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9em;
+    }
+    .gold-type-box h4 {
+      margin: 0 0 6px 0;
+      color: #4f46e5;
+    }
+
+    @media (max-width: 768px) {
+      .karat-single-row {
+        flex-direction: column;
+      }
+      .main-container {
+        flex-direction: column;
+        padding: 18px;
+      }
+      .calculator-right {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 1. Single-Row Live Gold Rate Widget (24K, 22K, 18K) -->
+  <section class="live-banner">
+    <div class="live-top-bar">
+      <div>
+        <h1 class="live-title">Live Gold Rate (India) — 24K, 22K &amp; 18K</h1>
+        <div class="live-sub" id="last-updated">Fetching live market rates...</div>
+      </div>
+      <div class="live-actions">
+        <button type="button" class="pill-btn primary" onclick="applyLiveRatesToCalculator()">Sync to Calculator</button>
+        <button type="button" class="pill-btn" onclick="fetchGoldRates()">Refresh Now</button>
+        <button type="button" class="pill-btn" onclick="toggleCalBox()">Calibrate Rate</button>
+      </div>
+    </div>
+
+    <div class="karat-single-row">
+      <div class="karat-card">
+        <div class="karat-name">24 Karat <span class="karat-purity">99.9% Pure (per 10g)</span></div>
+        <div class="karat-price-10g" id="rate-24k">Loading...</div>
+        <div class="karat-price-1g" id="rate-24k-1g">1g: —</div>
+      </div>
+
+      <div class="karat-card">
+        <div class="karat-name">22 Karat <span class="karat-purity">91.6% Hallmark (per 10g)</span></div>
+        <div class="karat-price-10g" id="rate-22k">Loading...</div>
+        <div class="karat-price-1g" id="rate-22k-1g">1g: —</div>
+      </div>
+
+      <div class="karat-card">
+        <div class="karat-name">18 Karat <span class="karat-purity">75.0% Pure (per 10g)</span></div>
+        <div class="karat-price-10g" id="rate-18k">Loading...</div>
+        <div class="karat-price-1g" id="rate-18k-1g">1g: —</div>
+      </div>
+    </div>
+
+    <div class="cal-drawer" id="cal-box">
+      <div class="cal-controls">
+        <input type="number" id="target-24k" placeholder="24K 10g rate (e.g. 129520)" />
+        <button type="button" class="pill-btn primary" onclick="saveCalibration()">Save</button>
+        <button type="button" class="pill-btn" onclick="resetCalibration()">Reset</button>
+      </div>
+      <div class="cal-meta" id="cal-status"></div>
+    </div>
+  </section>
+
+  <!-- 2. Live Rate Graph -->
+  <section class="graph-card">
+    <div class="graph-header">
+      <h3>Live Rate Trend Graph (per 10g)</h3>
+      <div class="graph-tabs">
+        <button type="button" class="g-tab active" data-karat="24K" onclick="switchGraphKarat('24K', this)">24K</button>
+        <button type="button" class="g-tab" data-karat="22K" onclick="switchGraphKarat('22K', this)">22K</button>
+        <button type="button" class="g-tab" data-karat="18K" onclick="switchGraphKarat('18K', this)">18K</button>
+      </div>
+    </div>
+    <canvas id="rateTrendCanvas" width="980" height="210"></canvas>
+    <div class="graph-footer">
+      <span id="graphSummary">Tracking live updates every 30s</span>
+      <span id="graphRange">Min / Max: —</span>
+    </div>
+  </section>
+
+  <!-- 3. Gold Rate Calculator -->
+  <section class="main-container">
+    <div class="calculator-left">
+      <h2>Gold Rate Calculator</h2>
+
+      <div class="section-title">Gold Quality</div>
+      <div class="quality-options">
+        <button type="button" class="q-btn" onclick="setQuality('18K', this)">18K</button>
+        <button type="button" class="q-btn active" onclick="setQuality('22K', this)">22K</button>
+        <button type="button" class="q-btn" onclick="setQuality('24K', this)">24K</button>
+      </div>
+
+      <div class="section-title">Set Per Gram Rate (₹)</div>
+      <div class="rate-inputs-container">
+        <div class="rate-row">
+          <span>18K Rate / gram:</span>
+          <input type="number" id="rate18K" value="10726" oninput="calculate()" style="background-color: #e5f2fd; color: #003c5f;">
+        </div>
+        <div class="rate-row">
+          <span>22K Rate / gram:</span>
+          <input type="number" id="rate22K" value="13110" oninput="calculate()" style="background-color: #e5f2fd; color: #003c5f;">
+        </div>
+        <div class="rate-row">
+          <span>24K Rate / gram:</span>
+          <input type="number" id="rate24K" value="14302" oninput="calculate()" style="background-color: #e5f2fd; color: #003c5f;">
+        </div>
+      </div>
+
+      <div class="rate-inputs-container">
+        <div class="rate-row">
+          <span>Gold Quantity (grams)</span>
+          <input type="number" id="goldQty" value="22" min="0.1" step="0.1" oninput="calculate()" style="background-color: #d1f7ea; color: #005f40;">
+        </div>
+        <div class="rate-row">
+          <span>Base Value (₹) - Auto calculated</span>
+          <input type="text" id="baseValue" readonly>
+        </div>
+        <div class="rate-row">
+          <span>Making Charges (%)</span>
+          <input type="number" id="makingCharges" value="0" min="0" max="100" step="0.1" oninput="calculate()" style="background-color: #f7d7d1; color: #5f0000;">
+        </div>
+      </div>
+
+      <div class="section-title">GST (3%)</div>
+      <div class="gst-options">
+        <button type="button" class="gst-btn active" id="inclGstBtn" onclick="setGst(true)">Incl. 3%</button>
+        <button type="button" class="gst-btn" id="exclGstBtn" onclick="setGst(false)">Excl. GST</button>
+      </div>
+
+      <div class="extra-links">
+        <button type="button" onclick="openModal()" style="border: none; font-weight: 700; color: #00345f; background-color: transparent; cursor: pointer; border-bottom: 1px solid firebrick; padding: 0 0 2px 0;">
+          Gold Purity &amp; Structure Details
+        </button>
+        <a href="https://store.kalyanjewellers.net/gold-rate/kashipur/en?srsltid=AYCX9vIkBkq-ctkGB89-O8aZ7Hk5sxluYAYIdu4GEC2u5va8wUs8BbXM" target="_blank" rel="noopener noreferrer">
+          Kashipur Gold Rate - Kalyan Jewellers
+        </a>
+      </div>
+    </div>
+
+    <div class="calculator-right">
+      <div class="legend">
+        <div class="legend-item"><span class="dot dot-base"></span> Base Value</div>
+        <div class="legend-item"><span class="dot dot-making"></span> Making</div>
+        <div class="legend-item"><span class="dot dot-gst"></span> GST</div>
+      </div>
+
+      <div class="chart-placeholder" id="chartPlaceholder">
+        <div class="chart-inner"></div>
+      </div>
+
+      <div class="right-total-label">Total Amount</div>
+      <div class="right-total-val" id="rightTotal">₹0.00</div>
+
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span>Base value</span>
+          <span id="displayBase">₹0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Making charges</span>
+          <span id="displayMaking">₹0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span>GST (3%)</span>
+          <span id="displayGst">₹0.00</span>
+        </div>
+        <div class="total-row">
+          <span>Total Amount</span>
+          <span id="displayTotal">₹0.00</span>
+        </div>
+      </div>
+
+      <div class="note">
+        Indicative value only. Final jeweller price may vary by city rate, wastage, making charges and local levies.<br>
+        <span style="color: #014d79; font-weight: 600;">Design By:</span> AFI Texovate (Mob: 9756735792)
+      </div>
+    </div>
+  </section>
 </div>
 
-<div class="box">
-    <p>Gold Value: ₹ <span id="goldValue">0</span> |  GST on Gold (3%): ₹ <span id="gstGold">0</span> |
-    Making Charge: ₹ <span id="makingValue">0</span> | GST on Making (5%): ₹ <span id="gstMaking">0</span> 
-   </p>
-    <h3>Total Amount: ₹ <span id="total">0</span></h3>
+<!-- Gold Purity & Chemical Structure Modal -->
+<div class="modal-overlay" id="goldModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h3>गोल्ड (सोना) रासायनिक एवं संरचनात्मक विवरण</h3>
+
+    <div class="chem-details">
+      <b>रासायनिक विवरण (Chemical Details):</b><br>
+      • रासायनिक प्रतीक (Chemical Symbol): <b>Au</b> (लैटिन नाम Aurum से)<br>
+      • परमाणु क्रमांक (Atomic Number): <b>79</b><br>
+      • परमाणु भार (Atomic Mass): <b>196.96 u</b><br>
+      • क्रिस्टल संरचना (Crystal Structure): फेस-सेंटरड क्यूबिक (FCC - Face-Centered Cubic)
+    </div>
+
+    <div class="gold-type-box">
+      <h4>24K गोल्ड (99.9% शुद्ध)</h4>
+      <p><b>गोल्ड शुद्धता:</b> 99.9% शुद्ध सोना।</p>
+      <p><b>अन्य धातुएं (Other Metals):</b> 0.1% ट्रेस एलिमेंट्स।</p>
+      <p><b>भौतिक संरचना:</b> यह सबसे नरम और मुलायम होता है। मुख्य रूप से बुलियन, बार्स और सिक्कों के रूप में होता है।</p>
+    </div>
+
+    <div class="gold-type-box">
+      <h4>22K गोल्ड (91.6% शुद्ध)</h4>
+      <p><b>गोल्ड शुद्धता:</b> 91.6% शुद्ध सोना।</p>
+      <p><b>अन्य धातुएं (Other Metals):</b> 8.4% अलॉय (चांदी, तांबा, जस्ता और निकल)।</p>
+      <p><b>भौतिक संरचना:</b> पारंपरिक और दैनिक आभूषणों (Jewellery) के लिए टिकाऊ और उपयुक्त।</p>
+    </div>
+
+    <div class="gold-type-box">
+      <h4>18K गोल्ड (75.0% शुद्ध)</h4>
+      <p><b>गोल्ड शुद्धता:</b> 75.0% शुद्ध सोना।</p>
+      <p><b>अन्य धातुएं (Other Metals):</b> 25.0% अलॉय (तांबा, चांदी और निकल)।</p>
+      <p><b>भौतिक संरचना:</b> अधिक कठोर (Durable), डायमंड और स्टोन-स्टडेड ज्वेलरी के लिए बेहतर।</p>
+    </div>
+  </div>
 </div>
 
 <script>
+  const STORAGE_KEY = 'gold_widget_multiplier_v1';
+  const HISTORY_KEY = 'gold_live_history_v1';
 
-function calculateGoldRate() {
-    let grams = parseFloat(document.getElementById("grams").value) || 0;
-    let rate = parseFloat(document.getElementById("rate").value) || 0;
-    let makingPercent = parseFloat(document.getElementById("making").value) || 0;
+  let latestBaseRate24k = null;
+  let currentRates10g = { '24K': null, '22K': null, '18K': null };
+  let activeGraphKarat = '24K';
+  let rateHistory = [];
 
-    let goldValue = grams * rate;
+  let includeGst = true;
+  let selectedQuality = '24K';
 
-    let makingValue = (goldValue * makingPercent) / 100;
+  function formatINRWhole(num) {
+    return '₹' + Math.round(num).toLocaleString('en-IN');
+  }
 
-    let gstGold = (goldValue * 3) / 100;
-    let gstMaking = (makingValue * 5) / 100;
+  function formatINRDec(val) {
+    return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
 
-    let total = goldValue + makingValue + gstGold + gstMaking;
+  function getMultiplier() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = parseFloat(saved);
+    return (!isNaN(parsed) && parsed > 0.5 && parsed < 2.5) ? parsed : 1.188;
+  }
 
-    document.getElementById("goldValue").innerText = goldValue.toFixed(2);
-    document.getElementById("makingValue").innerText = makingValue.toFixed(2);
-    document.getElementById("gstGold").innerText = gstGold.toFixed(2);
-    document.getElementById("gstMaking").innerText = gstMaking.toFixed(2);
-    document.getElementById("total").innerText = total.toFixed(2);
-}
+  function updateCalStatusText() {
+    const mult = getMultiplier();
+    document.getElementById('cal-status').innerText = 'Active factor: ' + mult.toFixed(4);
+  }
+
+  function toggleCalBox() {
+    const box = document.getElementById('cal-box');
+    box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+    updateCalStatusText();
+  }
+
+  function saveCalibration() {
+    const targetVal = parseFloat(document.getElementById('target-24k').value);
+    if (!latestBaseRate24k || isNaN(targetVal) || targetVal <= 0) {
+      document.getElementById('cal-status').innerText = 'Pehle rate load hone dein ya sahi number dalein.';
+      return;
+    }
+    const newMultiplier = targetVal / latestBaseRate24k;
+    localStorage.setItem(STORAGE_KEY, newMultiplier.toString());
+    updateCalStatusText();
+    renderRates(true);
+  }
+
+  function resetCalibration() {
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('target-24k').value = '';
+    updateCalStatusText();
+    renderRates(true);
+  }
+
+  function loadStoredHistory() {
+    try {
+      const raw = sessionStorage.getItem(HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) rateHistory = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function recordHistoryPoint(r24, r22, r18, labelTime) {
+    const last = rateHistory[rateHistory.length - 1];
+    if (!last || Math.abs(last['24K'] - r24) >= 1 || last.time !== labelTime) {
+      rateHistory.push({
+        time: labelTime,
+        '24K': Math.round(r24),
+        '22K': Math.round(r22),
+        '18K': Math.round(r18)
+      });
+      if (rateHistory.length > 25) rateHistory.shift();
+      try {
+        sessionStorage.setItem(HISTORY_KEY, JSON.stringify(rateHistory));
+      } catch (e) {}
+    }
+    drawTrendGraph();
+  }
+
+  function renderRates(syncCalculator = false) {
+    if (!latestBaseRate24k) return;
+    const multiplier = getMultiplier();
+    const rate24kPer10g = latestBaseRate24k * multiplier;
+    const rate22kPer10g = rate24kPer10g * 0.916;
+    const rate18kPer10g = rate24kPer10g * 0.750;
+
+    currentRates10g = {
+      '24K': rate24kPer10g,
+      '22K': rate22kPer10g,
+      '18K': rate18kPer10g
+    };
+
+    document.getElementById('rate-24k').innerText = formatINRWhole(rate24kPer10g);
+    document.getElementById('rate-22k').innerText = formatINRWhole(rate22kPer10g);
+    document.getElementById('rate-18k').innerText = formatINRWhole(rate18kPer10g);
+
+    document.getElementById('rate-24k-1g').innerText = '1g: ' + formatINRWhole(rate24kPer10g / 10);
+    document.getElementById('rate-22k-1g').innerText = '1g: ' + formatINRWhole(rate22kPer10g / 10);
+    document.getElementById('rate-18k-1g').innerText = '1g: ' + formatINRWhole(rate18kPer10g / 10);
+
+    if (syncCalculator) {
+      applyLiveRatesToCalculator();
+    }
+  }
+
+  function applyLiveRatesToCalculator() {
+    if (!currentRates10g['24K']) return;
+    document.getElementById('rate24K').value = Math.round(currentRates10g['24K'] / 10);
+    document.getElementById('rate22K').value = Math.round(currentRates10g['22K'] / 10);
+    document.getElementById('rate18K').value = Math.round(currentRates10g['18K'] / 10);
+    calculate();
+  }
+
+  async function fetchGoldRates() {
+    try {
+      const goldRes = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+      const goldData = await goldRes.json();
+      const goldUsdPerOz = parseFloat(goldData.price);
+
+      let usdToInr = 93.0;
+      try {
+        const forexRes = await fetch('https://open.er-api.com/v6/latest/USD');
+        const forexData = await forexRes.json();
+        if (forexData && forexData.rates && forexData.rates.INR) {
+          usdToInr = forexData.rates.INR;
+        }
+      } catch (e) {
+        const backupForex = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+        const backupData = await backupForex.json();
+        if (backupData && backupData.usd && backupData.usd.inr) {
+          usdToInr = backupData.usd.inr;
+        }
+      }
+
+      const isFirstLoad = latestBaseRate24k === null;
+      latestBaseRate24k = ((goldUsdPerOz * usdToInr) / 31.1034768) * 10;
+      renderRates(isFirstLoad);
+
+      const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('last-updated').innerText = 'Live Updated at ' + now;
+      recordHistoryPoint(currentRates10g['24K'], currentRates10g['22K'], currentRates10g['18K'], now);
+    } catch (error) {
+      document.getElementById('last-updated').innerText = 'Network error. Retrying...';
+      console.error(error);
+    }
+  }
+
+  function switchGraphKarat(karat, btn) {
+    activeGraphKarat = karat;
+    document.querySelectorAll('.g-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    drawTrendGraph();
+  }
+
+  function drawTrendGraph() {
+    const canvas = document.getElementById('rateTrendCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const points = rateHistory.map(item => ({
+      label: item.time,
+      val: item[activeGraphKarat]
+    }));
+
+    if (points.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '14px Segoe UI, sans-serif';
+      ctx.fillText('Waiting for live rate points...', 24, h / 2);
+      return;
+    }
+
+    const values = points.map(p => p.val);
+    let minVal = Math.min(...values);
+    let maxVal = Math.max(...values);
+    if (minVal === maxVal) {
+      minVal -= 50;
+      maxVal += 50;
+    }
+
+    const padL = 70;
+    const padR = 24;
+    const padT = 24;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    // Horizontal grid lines
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#475569';
+    ctx.font = '11px Segoe UI, sans-serif';
+    for (let i = 0; i <= 4; i++) {
+      const ratio = i / 4;
+      const y = padT + plotH * (1 - ratio);
+      const tickVal = Math.round(minVal + (maxVal - minVal) * ratio);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.fillText('₹' + tickVal.toLocaleString('en-IN'), 8, y + 4);
+    }
+
+    const coords = points.map((p, idx) => {
+      const x = points.length === 1 ? padL + plotW / 2 : padL + (idx / (points.length - 1)) * plotW;
+      const y = padT + plotH - ((p.val - minVal) / (maxVal - minVal)) * plotH;
+      return { x, y, ...p };
+    });
+
+    // Area fill
+    ctx.beginPath();
+    ctx.moveTo(coords[0].x, padT + plotH);
+    coords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(79, 70, 229, 0.12)';
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    coords.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.strokeStyle = '#4f46e5';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Dots & X labels
+    coords.forEach((pt, idx) => {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#4f46e5';
+      ctx.fill();
+
+      if (idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 4) === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(pt.label, pt.x - 24, h - 10);
+      }
+    });
+
+    const latest = points[points.length - 1].val;
+    document.getElementById('graphSummary').innerText =
+      `${activeGraphKarat} Latest (10g): ${formatINRWhole(latest)} (${points.length} samples)`;
+    document.getElementById('graphRange').innerText =
+      `Low: ${formatINRWhole(Math.min(...values))} | High: ${formatINRWhole(Math.max(...values))}`;
+  }
+
+  function setQuality(quality, btn) {
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedQuality = quality;
+    calculate();
+  }
+
+  function setGst(status) {
+    includeGst = status;
+    if (status) {
+      document.getElementById('inclGstBtn').classList.add('active');
+      document.getElementById('exclGstBtn').classList.remove('active');
+    } else {
+      document.getElementById('exclGstBtn').classList.add('active');
+      document.getElementById('inclGstBtn').classList.remove('active');
+    }
+    calculate();
+  }
+
+  function calculate() {
+    const qty = parseFloat(document.getElementById('goldQty').value) || 0;
+    const makingPct = parseFloat(document.getElementById('makingCharges').value) || 0;
+
+    let ratePerGram = 0;
+    if (selectedQuality === '18K') {
+      ratePerGram = parseFloat(document.getElementById('rate18K').value) || 0;
+    } else if (selectedQuality === '22K') {
+      ratePerGram = parseFloat(document.getElementById('rate22K').value) || 0;
+    } else if (selectedQuality === '24K') {
+      ratePerGram = parseFloat(document.getElementById('rate24K').value) || 0;
+    }
+
+    const baseVal = qty * ratePerGram;
+    document.getElementById('baseValue').value = baseVal.toFixed(2);
+
+    const makingVal = baseVal * (makingPct / 100);
+    const subTotal = baseVal + makingVal;
+    const gstVal = includeGst ? subTotal * 0.03 : 0;
+    const totalVal = subTotal + gstVal;
+
+    document.getElementById('displayBase').innerText = formatINRDec(baseVal);
+    document.getElementById('displayMaking').innerText = formatINRDec(makingVal);
+    document.getElementById('displayGst').innerText = formatINRDec(gstVal);
+    document.getElementById('displayTotal').innerText = formatINRDec(totalVal);
+    document.getElementById('rightTotal').innerText = formatINRDec(totalVal);
+
+    const chartElement = document.getElementById('chartPlaceholder');
+    if (totalVal > 0) {
+      const baseAngle = (baseVal / totalVal) * 360;
+      const makingAngle = baseAngle + ((makingVal / totalVal) * 360);
+      chartElement.style.background =
+        `conic-gradient(#4f46e5 0deg ${baseAngle}deg, #10b981 ${baseAngle}deg ${makingAngle}deg, #f59e0b ${makingAngle}deg 360deg)`;
+    } else {
+      chartElement.style.background = `conic-gradient(#e5e7eb 0deg 360deg)`;
+    }
+  }
+
+  function openModal() {
+    document.getElementById('goldModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('goldModal').style.display = 'none';
+  }
+
+  window.onclick = function (event) {
+    const modal = document.getElementById('goldModal');
+    if (event.target === modal) {
+      modal.style.display = 'none';
+    }
+  };
+
+  loadStoredHistory();
+  updateCalStatusText();
+  drawTrendGraph();
+  calculate();
+  fetchGoldRates();
+  setInterval(fetchGoldRates, 30000);
 </script>
+
+</body>
+</html>
 
 </div>
   <!-- ===== toggleNote BUTTON 12 - Gold Rtae Calculater  stop xxx ===== -->
@@ -3733,423 +4660,6 @@ fetchslyData();
 
 <!--  Start  ============= ----- ***************************   EMI / Loan buttan code script ************************************* ------ =============== Start  -->
 
-  <!--  Start  ============= -----   My Loan (toggleNote buttan 10 ) buttan code script ------ =============== Start  -->
-
-<script>
-const apiEMIKey = "AIzaSyBe-AlG9lpyXyC7KV-AavR6tbqOc75iYdM";
-const sheetEMIId = "1EOO0QzwNaPhwIfZN_DCLlhQB9yeC-j-GpmtM_6JMRmw";
-const rangeEMI = "LOAN!A:K";
-
-// Loan Status Calculation (EMI from sheet)
-function calculateLoanStatus(loan){
-
-    const principal = loan.LoanAmount;
-    const roi = loan.ROI;
-    const noOfMonth = loan.NoOfMonth;
-    const startDate = new Date(loan.StartDate);
-
-    const emi = loan.EMI; // ✅ Sheet EMI
-
-    const today = new Date();
-
-    let monthsPassed = (today.getFullYear() - startDate.getFullYear())*12 +
-                       (today.getMonth() - startDate.getMonth());
-
-    monthsPassed = Math.min(monthsPassed, noOfMonth);
-    monthsPassed = Math.max(monthsPassed, 0);
-
-    let remainingPrincipal = principal;
-    let principalPaid = 0;
-    let interestPaid = 0;
-
-    for(let i=0; i<monthsPassed; i++){
-        const interestForMonth = remainingPrincipal * roi / 12 /100;
-        const principalForMonth = emi - interestForMonth;
-
-        remainingPrincipal -= principalForMonth;
-        principalPaid += principalForMonth;
-        interestPaid += interestForMonth;
-    }
-
-    const emiBalance = noOfMonth - monthsPassed;
-    const totalEMIremaining = emi * emiBalance;
-
-    return {emi, principalPaid, interestPaid, remainingPrincipal, totalEMIremaining, emiBalance};
-}
-
-// Schedule (EMI from sheet)
-function generateSchedule(loan){
-
-    const schedule = [];
-    const principal = loan.LoanAmount;
-    const roi = loan.ROI;
-    const noOfMonth = loan.NoOfMonth;
-    const startDate = new Date(loan.StartDate);
-
-    const emi = loan.EMI; // ✅ Sheet EMI
-
-    let remainingPrincipal = principal;
-
-    for(let i=0; i<noOfMonth; i++){
-
-        const interestForMonth = remainingPrincipal * roi /12 /100;
-        const principalForMonth = emi - interestForMonth;
-        remainingPrincipal -= principalForMonth;
-
-        const emiDate = new Date(startDate);
-        emiDate.setMonth(emiDate.getMonth() + i);
-
-        schedule.push({
-            EMI_No: i+1,
-            Date: emiDate.toLocaleDateString(),
-            EMI: emi.toFixed(2),
-            Principal: principalForMonth.toFixed(2),
-            Interest: interestForMonth.toFixed(2),
-            RemainingPrincipal: remainingPrincipal.toFixed(2)
-        });
-    }
-
-    return schedule;
-}
-
-// Load Loans
-async function loadLoans(){
-
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetEMIId}/values/${rangeEMI}?key=${apiEMIKey}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const rows = data.values.slice(1);
-
-    const tbody = document.getElementById('loan-table-body');
-
-    let totalActive = 0, totalClosed = 0;
-    let activeLoanAmount = 0, closedLoanAmount = 0;
-    let activeEmiAmount = 0;
-    let pendingPrincipal = 0;
-
-    rows.forEach((row, index) => {
-
-        const loan = {
-            FirmName: row[0],
-            LoanNo: row[2],
-            LoanType: row[3],
-            StartDate: row[4],
-            LoanAmount: parseFloat(row[5]),
-            ROI: parseFloat(row[6]),
-            EMI: parseFloat(row[7]), // ✅ EMI from sheet
-            NoOfMonth: parseInt(row[8]),
-            Status: row[9],
-        };
-
-        const status = calculateLoanStatus(loan);
-
-        const statusText = loan.Status.toLowerCase().trim();
-
-        if(statusText === "closed" || statusText === "close"){
-            totalClosed++;
-            closedLoanAmount += loan.LoanAmount;
-        } else {
-            totalActive++;
-            activeLoanAmount += loan.LoanAmount;
-            activeEmiAmount += loan.EMI; // ✅ FIXED
-            pendingPrincipal += status.remainingPrincipal;
-        }
-
-        const tr = document.createElement('tr');
-
-        if(statusText === "closed" || statusText === "close"){
-            tr.classList.add('closed-loan');
-        }
-
-        tr.innerHTML = `
-<td>${loan.FirmName}</td>
-<td>${loan.LoanNo}</td>
-<td>${loan.LoanType}</td>
-<td>${loan.StartDate}</td>
-<td>${loan.LoanAmount.toFixed(2)}</td>
-<td>${loan.ROI}</td>
-<td>${loan.EMI.toFixed(2)}</td>
-<td>${loan.NoOfMonth}</td>
-<td>${loan.Status}</td>
-<td>${status.principalPaid.toFixed(2)}</td>
-<td>${status.interestPaid.toFixed(2)}</td>
-<td>${status.remainingPrincipal.toFixed(2)}</td>
-<td>${status.emiBalance}</td>
-<td>${status.totalEMIremaining.toFixed(2)}</td>
-<td><button onclick="toggleSchedule(${index})">Show</button></td>
-        `;
-
-        tbody.appendChild(tr);
-
-        // Schedule row
-        const scheduleRow = document.createElement('tr');
-        scheduleRow.classList.add('schedule-row');
-        scheduleRow.id = `schedule-${index}`;
-
-        const schedule = generateSchedule(loan);
-
-        scheduleRow.innerHTML = `
-<td colspan="15">
-<table style="width:100%">
-<tr>
-<th>EMI No</th>
-<th>Date</th>
-<th>EMI</th>
-<th>Principal</th>
-<th>Interest</th>
-<th>Remaining Principal</th>
-</tr>
-${schedule.map(s => `
-<tr>
-<td>${s.EMI_No}</td>
-<td>${s.Date}</td>
-<td>${s.EMI}</td>
-<td>${s.Principal}</td>
-<td>${s.Interest}</td>
-<td>${s.RemainingPrincipal}</td>
-</tr>
-`).join('')}
-</table>
-</td>
-        `;
-
-        tbody.appendChild(scheduleRow);
-    });
-
-    // Summary
-    document.getElementById("summaryBox").innerHTML = `
-✅ Active Loan: ${totalActive} (₹${activeLoanAmount.toFixed(2)}) |
-💳 Total EMI (Active): ₹${activeEmiAmount.toFixed(2)} <br>
-
-❌ Closed Loan: ${totalClosed} (₹${closedLoanAmount.toFixed(2)}) <br>
-
-💰 Pending Principal (Active): ₹${pendingPrincipal.toFixed(2)}
-    `;
-}
-
-// Toggle Schedule
-function toggleSchedule(index){
-    const row = document.getElementById(`schedule-${index}`);
-    row.style.display = row.style.display === 'table-row' ? 'none' : 'table-row';
-}
-
-loadLoans();
-</script>
-<!--  xxx  ============= -----   My Loan (toggleNote buttan 10 ) buttan code script ------ =============== xxx  -->
-
-
- <!--  Start ----   EMI / Loan buttan code script ----======= Start  -->
-<script>
-
-// EMI Formula
-function calcEMI(P, r, n){
-    let rate = r / 12 / 100;
-    return P * rate / (1 - Math.pow(1 + rate, -n));
-}
-
-// Find Months
-function calcMonths(P, EMI, r){
-    let rate = r / 12 / 100;
-    return Math.log(EMI / (EMI - P * rate)) / Math.log(1 + rate);
-}
-
-// Find ROI
-function calcROI(P, EMI, n){
-    let r = 0.1;
-    for(let i=0;i<100;i++){
-        let f = P * (r/12) / (1 - Math.pow(1 + r/12, -n)) - EMI;
-        let df = (P/n);
-        r = r - f/df;
-    }
-    return r*12*100;
-}
-
-// Global store
-let scheduleData = null;
-
-function calculateDynamic(){
-
-    let P = parseFloat(document.getElementById("calcLoan").value);
-    let r = parseFloat(document.getElementById("calcROI").value);
-    let EMI = parseFloat(document.getElementById("calcEMI").value);
-    let n = parseFloat(document.getElementById("calcMonth").value);
-    let startDate = document.getElementById("calcStartDate").value;
-
-    if(P && r && n && !EMI){
-        EMI = calcEMI(P, r, n);
-        document.getElementById("calcEMI").value = EMI.toFixed(2);
-    }
-    else if(P && EMI && r && !n){
-        n = calcMonths(P, EMI, r);
-        document.getElementById("calcMonth").value = Math.round(n);
-    }
-    else if(P && EMI && n && !r){
-        r = calcROI(P, EMI, n);
-        document.getElementById("calcROI").value = r.toFixed(2);
-    }
-    else{
-        alert("3 values enter karo (Loan + any 2)");
-        return;
-    }
-
-    scheduleData = {P, r, EMI, n, startDate};
-
-    document.getElementById("calcResult").innerHTML = `
-        <button onclick="showSchedule()" style="
-        padding:8px 15px;
-        background:green;
-        color:white;
-        border:none;
-        border-radius:6px;
-        cursor:pointer;
-        font-weight:bold;
-        ">
-        Show Repayment Schedule
-        </button>
-    `;
-}
-
-// Show Schedule
-function showSchedule(){
-
-    if(!scheduleData) return;
-
-    let {P, r, EMI, n, startDate} = scheduleData;
-
-    let rate = r / 12 / 100;
-    let balance = P;
-
-    let html = `
-    <div style="margin-bottom:10px;">
-        <button onclick="printSchedule()" style="
-        padding:6px 12px;
-        background:#007bff;
-        color:white;
-        border:none;
-        border-radius:5px;
-        cursor:pointer;
-        ">🖨 Print</button>
-
-        <button onclick="closeSchedule()" style="
-        padding:6px 12px;
-        background:red;
-        color:white;
-        border:none;
-        border-radius:5px;
-        cursor:pointer;
-        margin-left:10px;
-        ">❌ Close</button>
-    </div>
-
-    <div id="printArea">
-    <h3>Repayment Schedule</h3>
-    <table border="1" style="width:100%; border-collapse:collapse;">
-    <tr>
-    <th>EMI No</th>
-    <th>Date</th>
-    <th>EMI</th>
-    <th>Principal</th>
-    <th>Interest</th>
-    <th>Balance</th>
-    </tr>
-    `;
-
-    for(let i=0;i<n;i++){
-        let interest = balance * rate;
-        let principal = EMI - interest;
-        balance -= principal;
-
-        let d = new Date(startDate);
-        d.setMonth(d.getMonth()+i);
-
-        html += `
-        <tr>
-        <td>${i+1}</td>
-        <td>${d.toLocaleDateString()}</td>
-        <td>${EMI.toFixed(2)}</td>
-        <td>${principal.toFixed(2)}</td>
-        <td>${interest.toFixed(2)}</td>
-        <td>${balance.toFixed(2)}</td>
-        </tr>
-        `;
-    }
-
-    html += `</table></div>`;
-
-    document.getElementById("calcResult").innerHTML = html;
-}
-
-// Print Function (only table)
-function printSchedule(){
-
-    // 👉 Input values लो
-    let startDate = document.getElementById("calcStartDate").value;
-    let loan = document.getElementById("calcLoan").value;
-    let roi = document.getElementById("calcROI").value;
-    let emi = document.getElementById("calcEMI").value;
-    let month = document.getElementById("calcMonth").value;
-
-    // 👉 Table content
-    let tableContent = document.getElementById("printArea").innerHTML;
-
-    let win = window.open('', '', 'width=900,height=700');
-
-    win.document.write(`
-        <html>
-        <head>
-        <title>Repayment Schedule</title>
-        <style>
-        body { font-family: Arial; padding:20px; }
-        h2 { text-align:center; }
-        table { border-collapse: collapse; width:100%; }
-        th, td { border:1px solid #000; padding:6px; text-align:center; }
-        .info { margin-bottom:15px; font-size:14px; }
-        .info span { display:inline-block; margin-right:20px; }
-        </style>
-        </head>
-
-        <body>
-
-        <h2>Repayment Schedule</h2>
-
-        <div class="info">
-            <span><b>Start Date:</b> ${startDate}</span>
-            <span><b>Loan Amount:</b> ₹${loan}</span>
-            <span><b>ROI:</b> ${roi}%</span>
-            <span><b>EMI:</b> ₹${emi}</span>
-            <span><b>Months:</b> ${month}</span>
-        </div>
-
-        ${tableContent}
-
-        </body>
-        </html>
-    `);
-
-    win.document.close();
-    win.print();
-}
-
-// Close Function
-function closeSchedule(){
-    document.getElementById("calcResult").innerHTML = `
-        <button onclick="showSchedule()" style="
-        padding:8px 15px;
-        background:green;
-        color:white;
-        border:none;
-        border-radius:6px;
-        cursor:pointer;
-        font-weight:bold;
-        ">
-        Show Repayment Schedule
-        </button>
-    `;
-}
-
-</script>
-
-  <!--  xxx  ============= -----   EMI / Loan buttan code script ------ =============== xxx  -->
 
 
 <!-- ------------------  ration card script and code start -------------------------------------- -->
