@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFI Texvovate EMI Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #8c0d4f;
+      --primary-dark: #6b083b;
+      --purple: #b565c7;
+      --teal: #34c3b8;
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --highlight-bg: #fdf2f8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .field-block {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      margin-bottom: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .field-block.is-target {
+      background: var(--highlight-bg);
+      border-color: #f3c6de;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .label-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .target-btn {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .target-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      padding: 6px 10px;
+      min-width: 155px;
+      justify-content: space-between;
+    }
+
+    .input-box.locked {
+      background: #fff7fb;
+      border-color: var(--primary);
+    }
+
+    .input-box span.affix {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .input-box input[type="number"] {
+      border: none;
+      outline: none;
+      width: 100%;
+      text-align: right;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      padding: 0 4px;
+    }
+
+    .input-box input[type="number"]:disabled {
+      color: var(--primary);
+      cursor: not-allowed;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .emi-banner {
+      margin-top: 8px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #faf5f8;
+      border: 1px solid #f0d6e4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .emi-banner .title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .emi-banner .amount {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .chart-card {
+      text-align: center;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 8px auto 18px;
+    }
+
+    .chart-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 0 24px;
+    }
+
+    .chart-center small {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .chart-center strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .legend-item small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .legend-item div {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 3px;
+    }
+
+    .schedule-card {
+      margin-top: 20px;
+    }
+
+    .schedule-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .schedule-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .customer-meta-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #fdf2f8;
+      border: 1px solid #f3c6de;
+      font-size: 0.88rem;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .customer-meta-bar.visible {
+      display: flex;
+    }
+
+    .table-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+
+    th {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    tfoot td {
+      background: #fafafa;
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+    }
+
+    /* Dialog / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+      border: 1px solid var(--border);
+    }
+
+    .modal-box h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .main-grid,
+      .schedule-actions,
+      .modal-backdrop,
+      .btn-primary {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .schedule-card {
+        margin-top: 0;
+      }
+      .table-wrap {
+        max-height: none;
+        overflow: visible;
+        border: 1px solid #cbd5e1;
+      }
+      th {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+    <h3>AFI Texvovate EMI Calculator</h3> </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <!-- 1. Loan Amount -->
+        <div class="field-block" id="block-principal">
+          <div class="field-top">
+            <div class="label-group">
+              <span class="field-label">Loan Amount</span>
+              <button type="button" class="target-btn" data-target="principal" onclick="setTarget('principal')">Auto</button>
+            </div>
+            <div class="input-box" id="box-principal">
+              <span class="affix">₹</span>
+              <input type="number" id="num-principal" min="1000" max="500000000" step="1000" value="100000" />
+            </div>
+          </div>
+          <input type="range" id="rng-principal" min="10000" max="10000000" step="5000" value="100000" />
+          <div class="range-bounds">
+            <span>₹10K</span>
+            <span>₹1 Cr</span>
+          </div>
+        </div>
+
+        <!-- 2. Monthly EMI -->
+        <div class="field-block" id="block-emi">
+          <div class="field-top">
+            <div class="label-group">
+              <span class="field-label">Monthly EMI</span>
+              <button type="button" class="target-btn active" data-target="emi" onclick="setTarget('emi')">Auto</button>
+            </div>
+            <div class="input-box locked" id="box-emi">
+              <span class="affix">₹</span>
+              <input type="number" id="num-emi" min="100" max="50000000" step="100" value="8838" />
+            </div>
+          </div>
+          <input type="range" id="rng-emi" min="500" max="1000000" step="500" value="8838" />
+          <div class="range-bounds">
+            <span>₹500</span>
+            <span>₹10,00,000</span>
+          </div>
+        </div>
+
+        <!-- 3. Interest Rate (p.a) -->
+        <div class="field-block" id="block-rate">
+          <div class="field-top">
+            <div class="label-group">
+              <span class="field-label">Interest Rate (p.a)</span>
+              <button type="button" class="target-btn" data-target="rate" onclick="setTarget('rate')">Auto</button>
+            </div>
+            <div class="input-box" id="box-rate">
+              <input type="number" id="num-rate" min="0" max="50" step="0.1" value="11" />
+              <span class="affix">%</span>
+            </div>
+          </div>
+          <input type="range" id="rng-rate" min="1" max="25" step="0.1" value="11" />
+          <div class="range-bounds">
+            <span>1%</span>
+            <span>25%</span>
+          </div>
+        </div>
+
+        <!-- 4. Tenure (Months) -->
+        <div class="field-block" id="block-months">
+          <div class="field-top">
+            <div class="label-group">
+              <span class="field-label">Tenure (Months)</span>
+              <button type="button" class="target-btn" data-target="months" onclick="setTarget('months')">Auto</button>
+            </div>
+            <div class="input-box" id="box-months">
+              <input type="number" id="num-months" min="1" max="480" step="1" value="12" />
+              <span class="affix">M</span>
+            </div>
+          </div>
+          <input type="range" id="rng-months" min="1" max="360" step="1" value="12" />
+          <div class="range-bounds">
+            <span>1 M</span>
+            <span>360 M (30 Y)</span>
+          </div>
+        </div>
+
+        <div class="emi-banner">
+          <div>
+            <div class="title">Monthly EMI*</div>
+            <small style="color: var(--muted);" id="tenure-years-note">Tenure: 12 months (1.0 year) @ 11.00% p.a | Avg Monthly Interest: ₹505 (0.50%)</small>
+          </div>
+          <div class="amount" id="banner-emi">₹8,838</div>
+          <button type="button" class="btn-primary" onclick="resetDefaults()">Reset</button>
+        </div>
+
+        <div class="error-msg" id="error-box"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-wrap">
+          <canvas id="emiChart"></canvas>
+          <div class="chart-center">
+            <small>Total Amount Payable</small>
+            <strong id="total-payable">₹1,06,058</strong>
+          </div>
+        </div>
+
+        <div class="legend-grid">
+          <div class="legend-item">
+            <small><span class="dot" style="background: var(--purple);"></span>Principal Amount</small>
+            <div id="legend-principal">₹1,00,000</div>
+          </div>
+          <div class="legend-item">
+            <small><span class="dot" style="background: var(--teal);"></span>Interest Amount</small>
+            <div id="legend-interest">₹6,058</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card schedule-card">
+      <div class="schedule-header">
+        <div>
+          <h3>Month-wise Amortization Schedule</h3>
+          <span style="font-size: 0.85rem; color: var(--muted);" id="schedule-summary"></span>
+        </div>
+        <div class="schedule-actions">
+          <button type="button" class="btn-primary" onclick="openExportDialog()">Print / Download</button>
+        </div>
+      </div>
+
+      <div class="customer-meta-bar" id="customer-meta-bar">
+        <span><strong>Customer:</strong> <span id="meta-customer-name">-</span></span>
+        <span><strong>Loan Type:</strong> <span id="meta-loan-type">-</span></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>EMI</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+          <tfoot id="schedule-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer & Loan Type Dialog -->
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">Schedule Print / Download Details</h3>
+      <p>Customer ka naam aur loan type bharein, phir schedule print ya download karein.</p>
+      <div class="form-group">
+        <label for="customer-name-input">Customer Name</label>
+        <input type="text" id="customer-name-input" placeholder="e.g. Rahul Sharma" />
+      </div>
+      <div class="form-group">
+        <label for="loan-type-select">Loan Type</label>
+        <select id="loan-type-select">
+          <option value="Home Loan">Home Loan</option>
+          <option value="Personal Loan">Personal Loan</option>
+          <option value="Car / Auto Loan">Car / Auto Loan</option>
+          <option value="Business Loan">Business Loan</option>
+          <option value="Education Loan">Education Loan</option>
+          <option value="Gold Loan">Gold Loan</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeExportDialog()">Cancel</button>
+        <button type="button" class="btn-secondary" onclick="downloadScheduleCSV()">Download CSV</button>
+        <button type="button" class="btn-primary" onclick="printScheduleWithDetails()">Print Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let targetField = "emi"; // 'principal' | 'emi' | 'rate' | 'months'
+    let chartInstance = null;
+    let latestScheduleData = { rows: [], totalEmi: 0, totalPrincipal: 0, totalInterest: 0 };
+
+    const fields = ["principal", "emi", "rate", "months"];
+
+    const formatINR = (num) => {
+      if (!isFinite(num) || isNaN(num)) return "₹0";
+      return "₹" + Math.round(num).toLocaleString("en-IN");
+    };
+
+    function getVals() {
+      return {
+        principal: parseFloat(document.getElementById("num-principal").value) || 0,
+        emi: parseFloat(document.getElementById("num-emi").value) || 0,
+        rate: parseFloat(document.getElementById("num-rate").value) || 0,
+        months: Math.max(1, parseInt(document.getElementById("num-months").value, 10) || 1)
+      };
+    }
+
+    function setFieldValue(key, val, roundDecimals = 0, syncSlider = true) {
+      const rounded = roundDecimals > 0
+        ? Number(val.toFixed(roundDecimals))
+        : Math.round(val);
+      document.getElementById(`num-${key}`).value = rounded;
+      if (syncSlider) {
+        const rng = document.getElementById(`rng-${key}`);
+        if (rng) {
+          rng.value = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), rounded));
+        }
+      }
+    }
+
+    function setTarget(newTarget, skipRecalc = false) {
+      targetField = newTarget;
+
+      document.querySelectorAll(".target-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === targetField);
+      });
+
+      fields.forEach((f) => {
+        const isT = f === targetField;
+        document.getElementById(`block-${f}`).classList.toggle("is-target", isT);
+        document.getElementById(`box-${f}`).classList.toggle("locked", isT);
+        // Loan Amount aur Monthly EMI dono ko hamesha active rakhein taaki kisi ko bhi badalne par doosra auto-calculate ho
+        const shouldDisable = isT && f !== "emi" && f !== "principal";
+        document.getElementById(`num-${f}`).disabled = shouldDisable;
+        document.getElementById(`rng-${f}`).disabled = shouldDisable;
+      });
+
+      if (!skipRecalc) {
+        recalculate();
+      }
+    }
+
+    function calcEMI(P, annualRate, n) {
+      const r = annualRate / 12 / 100;
+      if (n <= 0) return 0;
+      if (r === 0) return P / n;
+      const factor = Math.pow(1 + r, n);
+      return (P * r * factor) / (factor - 1);
+    }
+
+    function calcPrincipal(E, annualRate, n) {
+      const r = annualRate / 12 / 100;
+      if (n <= 0 || E <= 0) return 0;
+      if (r === 0) return E * n;
+      const factor = Math.pow(1 + r, n);
+      return (E * (factor - 1)) / (r * factor);
+    }
+
+    function calcMonths(P, E, annualRate) {
+      const r = annualRate / 12 / 100;
+      if (E <= 0 || P <= 0) return null;
+      if (r === 0) return P / E;
+      const monthlyInterestOnly = P * r;
+      if (E <= monthlyInterestOnly) {
+        return null;
+      }
+      return Math.log(E / (E - monthlyInterestOnly)) / Math.log(1 + r);
+    }
+
+    function calcAnnualRate(P, E, n) {
+      if (P <= 0 || E <= 0 || n <= 0) return null;
+      if (E * n < P) return null;
+      if (Math.abs(E * n - P) < 1e-6) return 0;
+
+      let low = 0.0;
+      let high = 1.0;
+
+      const emiForMonthlyRate = (mRate) => {
+        if (mRate === 0) return P / n;
+        const f = Math.pow(1 + mRate, n);
+        return (P * mRate * f) / (f - 1);
+      };
+
+      for (let i = 0; i < 120; i++) {
+        const mid = (low + high) / 2;
+        if (emiForMonthlyRate(mid) > E) {
+          high = mid;
+        } else {
+          low = mid;
+        }
+      }
+
+      return ((low + high) / 2) * 12 * 100;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-box");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+    }
+
+    function recalculate() {
+      showError("");
+      let { principal, emi, rate, months } = getVals();
+
+      if (targetField === "emi") {
+        emi = calcEMI(principal, rate, months);
+        setFieldValue("emi", emi, 0, true);
+      } else if (targetField === "principal") {
+        principal = calcPrincipal(emi, rate, months);
+        setFieldValue("principal", principal, 0, true);
+      } else if (targetField === "months") {
+        const m = calcMonths(principal, emi, rate);
+        if (m === null || !isFinite(m) || m <= 0) {
+          showError("Diye gaye Loan Amount aur Interest Rate ke hisaab se yeh EMI monthly interest bhi cover nahi kar pa rahi. Kripya EMI badhayein.");
+          return;
+        }
+        months = Math.max(1, Math.ceil(m));
+        setFieldValue("months", months, 0, true);
+      } else if (targetField === "rate") {
+        const rAnnual = calcAnnualRate(principal, emi, months);
+        if (rAnnual === null || !isFinite(rAnnual) || rAnnual < 0) {
+          showError("In values ke saath valid interest rate calculate nahi ho saka. Kripya EMI ya Tenure check karein.");
+          return;
+        }
+        rate = rAnnual;
+        setFieldValue("rate", rate, 2, true);
+      }
+
+      updateSummaryAndChart(principal, emi, rate, months);
+      renderSchedule(principal, emi, rate, months);
+    }
+
+    function updateSummaryAndChart(P, E, annualRate, n) {
+      const scheduleTotals = computeScheduleTotals(P, E, annualRate, n);
+      const totalInterest = scheduleTotals.totalInterest;
+      const avgMonthlyInterest = scheduleTotals.rows.length > 0
+        ? totalInterest / scheduleTotals.rows.length
+        : 0;
+      const avgMonthlyInterestPct = P > 0
+        ? (avgMonthlyInterest / P) * 100
+        : 0;
+      const totalPayable = P + totalInterest;
+      const years = (n / 12).toFixed(1);
+
+      document.getElementById("banner-emi").textContent = formatINR(E);
+      document.getElementById("tenure-years-note").textContent =
+        `Tenure: ${n} months (${years} years) @ ${Number(annualRate).toFixed(2)}% p.a | Avg Monthly Interest: ${formatINR(avgMonthlyInterest)} (${avgMonthlyInterestPct.toFixed(2)}%)`;
+      document.getElementById("total-payable").textContent = formatINR(totalPayable);
+      document.getElementById("legend-principal").textContent = formatINR(P);
+      document.getElementById("legend-interest").textContent = formatINR(totalInterest);
+
+      const ctx = document.getElementById("emiChart").getContext("2d");
+      const dataValues = [Math.max(0, P), Math.max(0, totalInterest)];
+
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = dataValues;
+        chartInstance.update();
+      } else {
+        chartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Principal Amount", "Interest Amount"],
+            datasets: [{
+              data: dataValues,
+              backgroundColor: ["#b565c7", "#34c3b8"],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "78%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => `${context.label}: ${formatINR(context.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function computeScheduleTotals(P, E, annualRate, n) {
+      const r = annualRate / 12 / 100;
+      let balance = P;
+      let totalEmi = 0;
+      let totalPrincipal = 0;
+      let totalInterest = 0;
+      const rows = [];
+      const limit = Math.min(n, 480);
+
+      for (let m = 1; m <= limit; m++) {
+        if (balance <= 0) break;
+        const interestPart = balance * r;
+        let principalPart = E - interestPart;
+        let actualEmi = E;
+
+        if (principalPart >= balance || m === limit) {
+          principalPart = balance;
+          actualEmi = principalPart + interestPart;
+        }
+
+        balance = Math.max(0, balance - principalPart);
+        totalEmi += actualEmi;
+        totalPrincipal += principalPart;
+        totalInterest += interestPart;
+
+        rows.push({
+          month: m,
+          emi: actualEmi,
+          principal: principalPart,
+          interest: interestPart,
+          balance
+        });
+      }
+
+      return { rows, totalEmi, totalPrincipal, totalInterest };
+    }
+
+    function renderSchedule(P, E, annualRate, n) {
+      const tbody = document.getElementById("schedule-body");
+      const tfoot = document.getElementById("schedule-foot");
+      const totals = computeScheduleTotals(P, E, annualRate, n);
+      latestScheduleData = totals;
+      const { rows, totalEmi, totalPrincipal, totalInterest } = totals;
+
+      tbody.innerHTML = rows.map((row) => `
+        <tr>
+          <td>${row.month}</td>
+          <td>${formatINR(row.emi)}</td>
+          <td>${formatINR(row.principal)}</td>
+          <td>${formatINR(row.interest)}</td>
+          <td>${formatINR(row.balance)}</td>
+        </tr>
+      `).join("");
+
+      tfoot.innerHTML = `
+        <tr>
+          <td>Total</td>
+          <td>${formatINR(totalEmi)}</td>
+          <td>${formatINR(totalPrincipal)}</td>
+          <td>${formatINR(totalInterest)}</td>
+          <td>₹0</td>
+        </tr>
+      `;
+
+      document.getElementById("schedule-summary").textContent = `Total ${rows.length} months shown`;
+    }
+
+    function openExportDialog() {
+      document.getElementById("export-modal").classList.add("open");
+      document.getElementById("customer-name-input").focus();
+    }
+
+    function closeExportDialog() {
+      document.getElementById("export-modal").classList.remove("open");
+    }
+
+    function getCustomerAndLoanMeta() {
+      const name = (document.getElementById("customer-name-input").value || "").trim() || "Not Specified";
+      const loanType = document.getElementById("loan-type-select").value || "General Loan";
+      return { name, loanType };
+    }
+
+    function applyCustomerMetaBanner() {
+      const { name, loanType } = getCustomerAndLoanMeta();
+      document.getElementById("meta-customer-name").textContent = name;
+      document.getElementById("meta-loan-type").textContent = loanType;
+      document.getElementById("customer-meta-bar").classList.add("visible");
+      return { name, loanType };
+    }
+
+    function printScheduleWithDetails() {
+      applyCustomerMetaBanner();
+      closeExportDialog();
+      setTimeout(() => window.print(), 100);
+    }
+
+    function downloadScheduleCSV() {
+      const { name, loanType } = applyCustomerMetaBanner();
+      const { principal, emi, rate, months } = getVals();
+      const { rows, totalEmi, totalPrincipal, totalInterest } = latestScheduleData;
+
+      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [
+        ["Customer Name", name],
+        ["Loan Type", loanType],
+        ["Loan Amount (INR)", Math.round(principal)],
+        ["Monthly EMI (INR)", Math.round(emi)],
+        ["Interest Rate (% p.a)", Number(rate).toFixed(2)],
+        ["Tenure (Months)", months],
+        [],
+        ["Month", "EMI", "Principal", "Interest", "Balance"]
+      ];
+
+      rows.forEach((r) => {
+        lines.push([
+          r.month,
+          Math.round(r.emi),
+          Math.round(r.principal),
+          Math.round(r.interest),
+          Math.round(r.balance)
+        ]);
+      });
+
+      lines.push([
+        "Total",
+        Math.round(totalEmi),
+        Math.round(totalPrincipal),
+        Math.round(totalInterest),
+        0
+      ]);
+
+      const csvContent = lines.map((row) => row.map(esc).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "customer";
+      link.href = url;
+      link.setAttribute("download", `${safeName}_amortization_schedule.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      closeExportDialog();
+    }
+
+    document.getElementById("export-modal").addEventListener("click", (e) => {
+      if (e.target.id === "export-modal") {
+        closeExportDialog();
+      }
+    });
+
+    function bindInputs() {
+      fields.forEach((f) => {
+        const numEl = document.getElementById(`num-${f}`);
+        const rngEl = document.getElementById(`rng-${f}`);
+
+        numEl.addEventListener("input", () => {
+          if (f === "emi") {
+            setTarget("principal", true);
+          } else if (f === "principal") {
+            setTarget("emi", true);
+          } else if (f === targetField) {
+            return;
+          }
+          const val = parseFloat(numEl.value);
+          if (!isNaN(val) && rngEl) {
+            rngEl.value = Math.min(parseFloat(rngEl.max), Math.max(parseFloat(rngEl.min), val));
+          }
+          recalculate();
+        });
+
+        if (rngEl) {
+          rngEl.addEventListener("input", () => {
+            if (f === "emi") {
+              setTarget("principal", true);
+            } else if (f === "principal") {
+              setTarget("emi", true);
+            } else if (f === targetField) {
+              return;
+            }
+            numEl.value = rngEl.value;
+            recalculate();
+          });
+        }
+      });
+    }
+
+    function resetDefaults() {
+      document.getElementById("num-principal").value = 100000;
+      document.getElementById("rng-principal").value = 100000;
+      document.getElementById("num-rate").value = 11;
+      document.getElementById("rng-rate").value = 11;
+      document.getElementById("num-months").value = 12;
+      document.getElementById("rng-months").value = 12;
+      setTarget("emi");
+    }
+
+    bindInputs();
+    setTarget("emi");
+  </script>
+</body>
+</html>
