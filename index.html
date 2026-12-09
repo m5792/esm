@@ -1239,223 +1239,246 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 
   
     
-      <div class="card">
-      <span style="color: rgb(1, 97, 81); font-size: 14px; font-weight: bold; font-style: italic;">Payment Demand Status..</span>
-      <ul id="pendingList"></ul>
-      </div>
+     
 
  
  <!-- ============  -------------------------------------- Live Gold Rate Tracker Code Start ------------------------------------------- ====================== -->
- 
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Gold Rate (India) - Single Row</title>
   <style>
-  
     .gold-widget {
       background: transparent;
-      border: 1px solid #d5c283;
-      border-radius: 12px;
+   /*  border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 12px; */
       padding: 20px;
       width: 480px;
       max-width: 95vw;
-      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .gold-widget h4 {
-      margin: 0 0 5px 0;
-      color: #d4af37;
-      text-align: center;
-      font-size: 20px;
-    }
+   
     .subtitle {
       text-align: center;
       font-size: 12px;
-      color: #aaaaaa;
+      color: #9ca3af;
       margin-bottom: 18px;
+    }
+
+    /* Compact ~50px Single-Row Gold Rate Strip Div Box */
+    .gold-strip-wrap {
+      position: relative;
+      width: 100%;
     }
     .rates-single-row {
       display: flex;
       justify-content: space-between;
-      align-items: stretch;
-      gap: 8px;
-      border-bottom: 1px solid #333;
-      padding-bottom: 10px;
+      align-items: center;
+      gap: 6px;
+      min-height: 50px;
+      height: 50px;
+      padding: 6px;
+      background: #f5f6f6;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      overflow: hidden;
     }
     .rate-row {
       flex: 1 1 0;
+      height: 100%;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       justify-content: center;
       align-items: center;
+      gap: 5px;
       text-align: center;
-      padding: 8px 6px;
-      border-right: 1px solid #333;
+      padding: 2px 6px;
+      border-radius: 7px;
+      min-width: 0;
     }
-    .rate-row:last-child {
-      border-right: none;
+
+    /* Professional Distinct Karat Box Colors with High Contrast */
+    .rate-24k {
+      background: linear-gradient(135deg, #fdf8e4 0%, #fae2b9 100%);
+      border: 1px solid #fbbf24;
+      color: #0a0a0a; font-size: 14px;
     }
+    .rate-24k .karat span {
+      color: #5c4009;
+    }
+    .rate-24k .price {
+      color: #723200; font-size: 14px;
+    }
+
+    .rate-22k {
+      background: linear-gradient(135deg, #dbf9eb 0%, #b0eed8 100%);
+      border: 1px solid #34d399;
+      color: #06281e;
+    }
+    .rate-22k .karat span {
+      color: #065f46;
+    }
+    .rate-22k .price {
+      color: #005944; font-size: 14px;
+    }
+
+    .rate-18k {
+      background: linear-gradient(135deg, #ddf0fa 0%, #bfd6fa 100%);
+      border: 1px solid #60a5fa;
+      color: #0a1f44;
+    }
+    .rate-18k .karat span {
+      color: #1e3a8a;
+    }
+    .rate-18k .price {
+      color: #071633; font-size: 14px;
+    }
+
     .karat {
-      font-weight: bold;
-      font-size: 15px;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.1;
+      white-space: nowrap;
     }
     .karat span {
       display: block;
-      font-size: 11px;
-      color: #888;
-      font-weight: normal;
-      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 600;
+      margin-top: 1px;
     }
     .price {
-      font-size: 15px;
-      font-weight: bold;
-      color: #4caf50;
-      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 0;
       white-space: nowrap;
     }
+
+    /* Professional URL Box Button on Strip */
+    .strip-url-btn {
+      flex: 0 0 auto;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+    .strip-url-btn:hover {
+      background: transparent;
+      color: #14171f;
+      border-color: #b4b4b2;
+    }
+    .strip-url-btn .arrow {
+      display: inline-block;
+      transition: transform 0.25s ease;
+      font-size: 10px;
+    }
+    .strip-url-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Smooth Slide Drawer Box Below Strip */
+    .strip-slide-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px);
+      transition: max-height 0.35s ease, opacity 0.3s ease, transform 0.3s ease, margin-top 0.3s ease;
+      margin-top: 0;
+      border-radius: 9px;
+      background: #f8f9fc;
+      border: 1px solid transparent;
+      text-align: center;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .strip-slide-drawer.open {
+      max-height: 120px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 8px;
+      padding: 10px;
+      border-color: rgba(243, 210, 122, 0.32);
+    }
+    .strip-slide-drawer a {
+      color: #00060d;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .strip-slide-drawer a:hover {
+      text-decoration: underline;
+    }
+
     .status {
       text-align: center;
       font-size: 11px;
-      color: #777;
+      color: #94a3b8;
       margin-top: 12px;
-    }
-    .cal-toggle {
-      display: block;
-      margin: 10px auto 0;
-      background: transparent;
-      border: 1px solid #444;
-      color: #f18431;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .cal-toggle:hover {
-      border-color: #d4af37;
-      color: #d4af37;
-    }
-    .cal-box {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed #333;
-      text-align: center;
-    }
-    .cal-box input {
-      width: 140px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid #555;
-      background: #141414;
-      color: #fff;
-      font-size: 13px;
-    }
-    .cal-box button {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: none;
-      background: #d4af37;
-      color: #121212;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      margin-left: 4px;
-    }
-    .cal-reset {
-      background: #333 !important;
-      color: #eee !important;
-      font-weight: normal !important;
-    }
-    .cal-info {
-      font-size: 10px;
-      color: #888;
-      margin-top: 6px;
     }
   </style>
 </head>
 <body>
 
 <div class="gold-widget">
-  <h4>Live Gold Rate (India)</h4>
-  <div class="subtitle">Price per 10 Grams (INR)</div>
+  
+  <div class="subtitle"><strong style="color: #ca6500; font-size: 14px;">Live Gold Rate (India)</strong> Price per 10 Grams (INR)</div>
 
-  <div class="rates-single-row">
-    <div class="rate-row">
-      <div class="karat">24 Karat <span>99.9% Pure</span></div>
-      <div class="price" id="rate-24k">Loading...</div>
+  <div class="gold-strip-wrap">
+    <div class="rates-single-row">
+      <div class="rate-row rate-24k">
+        <div class="karat">24K <span>99.9%</span></div>
+        <div class="price" id="rate-24k">Loading...</div>
+      </div>
+
+      <div class="rate-row rate-22k">
+        <div class="karat">22K <span>91.6%</span></div>
+        <div class="price" id="rate-22k">Loading...</div>
+      </div>
+
+      <div class="rate-row rate-18k">
+        <div class="karat">18K <span>75.0%</span></div>
+        <div class="price" id="rate-18k">Loading...</div>
+      </div>
+
+      <button type="button" class="strip-url-btn" id="strip-url-btn" onclick="toggleStripDrawer()">
+        URL <span class="arrow">▼</span>
+      </button>
     </div>
 
-    <div class="rate-row">
-      <div class="karat">22 Karat <span>91.6% Hallmark</span></div>
-      <div class="price" id="rate-22k">Loading...</div>
-    </div>
-
-    <div class="rate-row">
-      <div class="karat">18 Karat <span>75.0% Pure</span></div>
-      <div class="price" id="rate-18k">Loading...</div>
+    <div class="strip-slide-drawer" id="strip-slide-drawer">
+      <a href="https://store.kalyanjewellers.net/gold-rate/kashipur/en?srsltid=AYCX9vIkBkq-ctkGB89-O8aZ7Hk5sxluYAYIdu4GEC2u5va8wUs8BbXM" target="_blank" rel="noopener noreferrer">Rate By - Kalyan Jewellers</a>
+      | <a href="https://m5792.github.io/esm/EMICALCULATOR.html" target="_blank" rel="noopener noreferrer" style="color: #fd7070;">EMI Calculator</a>
     </div>
   </div>
 
   <div class="status" id="last-updated">Fetching live market rates...</div>
-  <button class="cal-toggle" onclick="toggleCalBox()">Calibrate Rate & Other Link</button>
-
-  <div class="cal-box" id="cal-box">
-    <input type="number" id="target-24k" placeholder="24K rate (e.g. 129520)" />
-    <button onclick="saveCalibration()">Save</button>
-    <button class="cal-reset" onclick="resetCalibration()">Reset</button>
-    <div class="cal-info" id="cal-status"></div>
-
-     <a href="https://store.kalyanjewellers.net/gold-rate/kashipur/en?srsltid=AYCX9vIkBkq-ctkGB89-O8aZ7Hk5sxluYAYIdu4GEC2u5va8wUs8BbXM" target="_blank" rel="noopener noreferrer">Rate By - Kalyan Jewellers</a>
-  | <a href="https://m5792.github.io/esm/EMICALCULATOR.html" target="_blank" rel="noopener noreferrer" style="color: red;">EMI Calculator </a>     
- 
-  </div>
 </div>
 
+
 <script>
-  const STORAGE_KEY = 'gold_widget_multiplier_v1';
   let latestBaseRate24k = null;
 
-  function getMultiplier() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const parsed = parseFloat(saved);
-    return (!isNaN(parsed) && parsed > 0.5 && parsed < 2.5) ? parsed : 1.188;
-  }
-
-  function updateCalStatusText() {
-    const mult = getMultiplier();
-    document.getElementById('cal-status').innerText = 'Active factor: ' + mult.toFixed(4);
-  }
-
-  function toggleCalBox() {
-    const box = document.getElementById('cal-box');
-    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
-    updateCalStatusText();
-  }
-
-  function saveCalibration() {
-    const targetVal = parseFloat(document.getElementById('target-24k').value);
-    if (!latestBaseRate24k || isNaN(targetVal) || targetVal <= 0) {
-      document.getElementById('cal-status').innerText = 'Pehle rate load hone dein ya sahi number dalein.';
-      return;
-    }
-    const newMultiplier = targetVal / latestBaseRate24k;
-    localStorage.setItem(STORAGE_KEY, newMultiplier.toString());
-    updateCalStatusText();
-    renderRates();
-  }
-
-  function resetCalibration() {
-    localStorage.removeItem(STORAGE_KEY);
-    document.getElementById('target-24k').value = '';
-    updateCalStatusText();
-    renderRates();
+  function toggleStripDrawer() {
+    const drawer = document.getElementById('strip-slide-drawer');
+    const btn = document.getElementById('strip-url-btn');
+    const isOpen = drawer.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
   }
 
   function renderRates() {
     if (!latestBaseRate24k) return;
-    const multiplier = getMultiplier();
+    const multiplier = 1.188;
     const rate24kPer10g = latestBaseRate24k * multiplier;
     const rate22kPer10g = rate24kPer10g * 0.916;
     const rate18kPer10g = rate24kPer10g * 0.750;
@@ -1500,7 +1523,6 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
     }
   }
 
-  updateCalStatusText();
   fetchGoldRates();
   setInterval(fetchGoldRates, 30000);
 </script>
@@ -1509,6 +1531,16 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 </html>
  <!-- ============  -------------------------------------- Live Gold Rate Tracker Code Stop ------------------------------------------- ====================== -->
  
+
+
+
+  <div class="card">
+      <span style="color: rgb(1, 97, 81); font-size: 14px; font-weight: bold; font-style: italic;">Payment Demand Status..</span>
+      <ul id="pendingList"></ul>
+      </div>
+
+
+
     </div>
 <!-- ============  Right Side Section stop ====================== -->
 
