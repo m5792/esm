@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MIPL-Texovate Erp 7.5</title>
+  <title>MIPL-Texovate Erp 8.0</title>
   
   <style>
     /* =========================================================
@@ -2047,6 +2047,286 @@ document.addEventListener("DOMContentLoaded", () => {
   <label  style="color:#0a0a0a;font-size:90%;font-family:Arial;">Select Date*</label>
   <input class="primeDate" id="msaf92" name="Date" required>
 
+
+  <!-- ==================================================+++++++====================================================================================-->
+<style>
+    .field-wrap { position: relative; display: inline-block;margin-bottom: 12px; font-family: Arial, sans-serif;}
+    .dropdown-list { position: absolute;top: 100%;left: 0;right: 0;max-height: 180px; overflow-y: auto;background: #ffffff;border: 1px solid #888;
+      border-top: none;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+    .dropdown-item {padding: 6px 10px;font-size: 13px;cursor: pointer;color: #111;}
+    .dropdown-item:hover {background-color: #e8f0fe;}
+    /* Popup style for #jobSummary */
+    #jobSummary.job-summary {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 16px 20px;
+      min-width: 300px;
+      max-width: 90%;
+      z-index: 2000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: #222;
+      line-height: 1.5;
+    }
+    .summary-list {list-style: none;padding: 0;margin: 8px 0 0 0;}
+    .summary-list li { padding: 4px 0;border-bottom: 1px solid #eee;}
+    .summary-list li:last-child {border-bottom: none;}
+    .popup-backdrop { display: none;position: fixed;inset: 0;background: rgba(0, 0, 0, 0.35);z-index: 1999;}
+    .popup-actions { margin-top: 14px;display: flex;justify-content: flex-end;gap: 8px;}
+    .popup-btn {padding: 6px 14px; font-size: 13px; cursor: pointer; border: 1px solid #888;border-radius: 4px; background: #f5f5f5;}
+    .popup-btn.ok-btn { background: #1a73e8;color: #fff;border-color: #1a73e8;}
+    .select-prompt {margin-top: 4px; font-size: 12px; font-family: Arial, sans-serif; color: #b00020; display: none;}
+  </style>
+</head>
+<body>
+
+ 
+    <label style="color:#0c0c0c;font-size:90%;font-family:Arial;">Select Tr. Type</label><br/>
+    <select id="vcrtype" required>
+      <option value="">--Select Type--</option>
+      <option value="Pur">PURCHASE</option>
+      <option value="SJO">SALE-Job/Order</option>
+      <option value="Sply">SALE-Supply</option>
+      <option value="RGP">RGP</option>
+      <option value="NRGP">NRGP</option>
+      <option value="C">CHALLAN</option>
+      <option value="O">OTHER</option>
+    </select>
+
+  <br/>
+
+  <div class="field-wrap">
+    <label style="color:#8a0000;font-size:90%;font-family:Arial;">JOB/Ref/V. Type.</label><br/>
+    <input type="text" id="msaf94" name="cl2" autocomplete="off" required>
+    <div id="jobDropdown" class="dropdown-list"></div>
+    <div id="selectPrompt" class="select-prompt">Select a Job No. First.</div>
+    <div id="jobSummary" class="job-summary"></div>
+  </div>
+
+  <div id="popupBackdrop" class="popup-backdrop"></div>
+
+  <script>
+    const apimasterKey = "AIzaSyBe-AlG9lpyXyC7KV-AavR6tbqOc75iYdM";
+    const mastersheetId = "1ZcLYgP459FzX9eE2-r3yOxdatRyEt-rPeOSvbxRINqU";
+    const mastersheetIdrange = "DATAF!A:L";
+
+    const vcrTypeSelect = document.getElementById("vcrtype");
+    const jobInput = document.getElementById("msaf94");
+    const dropdownEl = document.getElementById("jobDropdown");
+    const summaryEl = document.getElementById("jobSummary");
+    const backdropEl = document.getElementById("popupBackdrop");
+    const promptEl = document.getElementById("selectPrompt");
+
+    let jobOptions = [];
+    let jobDetailsMap = new Map();
+    let selectedJobValue = "";
+    let pendingJobValue = "";
+    let isSelectingFromDropdown = false;
+    let isPopupOpen = false;
+
+    function hideSelectPrompt() {
+      promptEl.style.display = "none";
+    }
+
+    function showSelectPrompt() {
+      promptEl.style.display = "block";
+    }
+
+    function closeJobPopup() {
+      isPopupOpen = false;
+      summaryEl.innerHTML = "";
+      summaryEl.style.display = "none";
+      backdropEl.style.display = "none";
+    }
+
+    function openJobPopup(jobValue) {
+      const info = jobDetailsMap.get(jobValue) || { ledger: "", address: "", remark: "" };
+      pendingJobValue = jobValue;
+      isPopupOpen = true;
+
+      summaryEl.innerHTML = `
+        <div><strong>Job / Ref:</strong> ${jobValue}</div>
+        <ul class="summary-list">
+          <li><strong>Ledger:</strong> ${info.ledger}</li>
+          <li><strong>Address:</strong> ${info.address}</li>
+          <li><strong>Remark:</strong> ${info.remark}</li>
+        </ul>
+        <div class="popup-actions">
+          <button type="button" id="popupCancelBtn" class="popup-btn">Cancel</button>
+          <button type="button" id="popupOkBtn" class="popup-btn ok-btn">OK</button>
+        </div>
+      `;
+
+      backdropEl.style.display = "block";
+      summaryEl.style.display = "block";
+
+      document.getElementById("popupOkBtn").addEventListener("click", function () {
+        jobInput.value = pendingJobValue;
+        selectedJobValue = pendingJobValue;
+        pendingJobValue = "";
+        hideSelectPrompt();
+        closeJobPopup();
+      });
+
+      document.getElementById("popupCancelBtn").addEventListener("click", function () {
+        pendingJobValue = "";
+        selectedJobValue = "";
+        jobInput.value = "";
+        closeJobPopup();
+        showSelectPrompt();
+        jobInput.focus();
+      });
+    }
+
+    async function loadJobListFromSheet() {
+      if (jobOptions.length > 0) return;
+
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${mastersheetId}/values/${encodeURIComponent(mastersheetIdrange)}?key=${apimasterKey}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!data.values) return;
+
+        // Column C = index 2 ("RUNNING"), Column G = index 6, Column E = index 4, Column F = index 5, Column L = index 11
+        const uniqueJobs = new Set();
+        data.values.forEach((row, index) => {
+          if (index === 0) return;
+          const statusVal = row[2] ? String(row[2]).trim().toUpperCase() : "";
+          if (statusVal !== "RUNNING") return;
+
+          const val = row[6] ? String(row[6]).trim() : "";
+          if (val) {
+            uniqueJobs.add(val);
+            if (!jobDetailsMap.has(val)) {
+              jobDetailsMap.set(val, {
+                ledger: row[4] ? String(row[4]).trim() : "",
+                address: row[5] ? String(row[5]).trim() : "",
+                remark: row[11] ? String(row[11]).trim() : ""
+              });
+            }
+          }
+        });
+
+        jobOptions = Array.from(uniqueJobs);
+      } catch (err) {
+        console.error("Sheet data load karne mein error aaya:", err);
+      }
+    }
+
+    function renderDropdown(filterText) {
+      const query = filterText.trim().toLowerCase();
+      const matches = jobOptions.filter(item => item.toLowerCase().includes(query));
+
+      dropdownEl.innerHTML = "";
+
+      if (matches.length === 0) {
+        dropdownEl.style.display = "none";
+        return;
+      }
+
+      matches.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "dropdown-item";
+        div.textContent = item;
+
+        div.addEventListener("mousedown", function () {
+          isSelectingFromDropdown = true;
+          dropdownEl.style.display = "none";
+          hideSelectPrompt();
+          openJobPopup(item);
+          setTimeout(() => {
+            isSelectingFromDropdown = false;
+          }, 0);
+        });
+
+        dropdownEl.appendChild(div);
+      });
+
+      dropdownEl.style.display = "block";
+    }
+
+    vcrTypeSelect.addEventListener("change", async function () {
+      const selectedType = this.value;
+      dropdownEl.style.display = "none";
+      hideSelectPrompt();
+      closeJobPopup();
+
+      if (selectedType === "SJO") {
+        jobInput.value = "";
+        selectedJobValue = "";
+        pendingJobValue = "";
+        jobInput.placeholder = "Type & select Job No...";
+        await loadJobListFromSheet();
+      } else {
+        selectedJobValue = "";
+        pendingJobValue = "";
+        jobInput.placeholder = "";
+        jobInput.value = selectedType;
+      }
+    });
+
+    jobInput.addEventListener("input", async function () {
+      if (vcrTypeSelect.value !== "SJO") return;
+
+      hideSelectPrompt();
+
+      if (this.value.trim() === "") {
+        selectedJobValue = "";
+        closeJobPopup();
+      } else if (this.value !== selectedJobValue) {
+        selectedJobValue = "";
+      }
+
+      await loadJobListFromSheet();
+      renderDropdown(this.value);
+    });
+
+    jobInput.addEventListener("focus", async function () {
+      if (vcrTypeSelect.value === "SJO") {
+        await loadJobListFromSheet();
+        renderDropdown(this.value);
+      }
+    });
+
+    jobInput.addEventListener("blur", function () {
+      if (isSelectingFromDropdown || isPopupOpen) return;
+
+      setTimeout(() => {
+        dropdownEl.style.display = "none";
+
+        if (vcrTypeSelect.value === "SJO") {
+          const isValidSelection =
+            selectedJobValue !== "" &&
+            jobInput.value === selectedJobValue &&
+            jobOptions.includes(jobInput.value);
+
+          if (!isValidSelection) {
+            jobInput.value = "";
+            selectedJobValue = "";
+            closeJobPopup();
+          }
+        }
+      }, 120);
+    });
+  </script>
+
+  <!-- ==================================================+++++++====================================================================================-->
+
+
+
 <div class="ledger-box" style="position:relative;">
   <label  style="color:#0a0a0a;font-size:90%;font-family:Arial;">Select Ledger*</label>
   <input type="text" id="DpSRRSearch" name="Ledger" style="width: 6in;" placeholder="🔍 Search Ledger..." autocomplete="off" oninput="filterLedgerDropdown()" required>
@@ -2062,16 +2342,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <option value="OUT">OUT</option>
                 <option value="OTHER">OTHER</option>
               </select>
-<label  style="color:#0c0c0c;font-size:90%;font-family:Arial;" >Select Tr. Type</label><br/>
-              <select id="msaf94" name="cl2" required>
-                <option value="">--Select Type--</option>
-                <option value="P">PURCHASE</option>
-                <option value="S">SALE</option>
-                <option value="RGP">RGP</option>
-                 <option value="NRGP">NRGP</option>
-                  <option value="C">CHALLAN</option>
-                   <option value="O">OTHER</option>
-              </select>
+
 
                <label  style="color:#0c0c0c;font-size:90%;font-family:Arial;" >Enter Document No.</label><br/>
           <input type="text" id="msaf95" name="cl3" placeholder="Enter Document No." >
@@ -9261,7 +9532,9 @@ const CustomSheetTracker_2026 = {
             const colD = row[3] ? row[3].trim() : "N/A";
             const colE = row[4] ? row[4].trim() : "N/A";
             const colH = row[7] ? row[7].trim() : "N/A";
+             const colG = row[6] ? row[6].trim() : "N/A";
             const colK = row[10] ? row[10].trim() : "N/A";
+            const colL = row[11] ? row[11].trim() : "";
 
             if (colC === "load" || colC === "unload" || colC === "complete") {
                 hasStoreItems = true;
@@ -9275,9 +9548,11 @@ const CustomSheetTracker_2026 = {
                     <tr>
                         <td>${colD}</td>
                         <td>${colE}</td>
+                         <td>${colG}</td>
                         <td><strong>${colH}</strong></td>
                         <td style="color:#2563eb;">${colK}</td>
                         <td><span class="cst-status-tab ${statusClass}">${colC_original}</span></td>
+                        <td>${colL}</td>
                     </tr>
                 `;
             }
@@ -9290,9 +9565,11 @@ const CustomSheetTracker_2026 = {
                         <tr>
                             <th>Date</th>
                             <th>Ledger</th>
+                            <th>J/R No./ VType</th>
                             <th>Invoice</th>
                             <th>Vehicle No.</th>
                             <th>Status</th>
+                            <th>Remark</th>
                         </tr>
                     </thead>
                     <tbody>
