@@ -196,17 +196,17 @@ th {
   <!-- Searchable Ledger Dropdown -->
     <div class="dropdownWrapper">
     <label">Search & Select Ledger*:</label>
-    <input type="text" id="afi04" name="esmE" class="dropdownCLSearch" style="background-color: #f0f6ed;" required placeholder=" Search Ledger..." />
+    <input type="text" id="afi04" name="esmE"  class="sctr" style="background-color: #f0f6ed;" required placeholder=" Search Ledger..." />
     <ul id="ledgerDropdown" class="dropdownList"></ul>
     </div>
 
 
 
   <label">Enter Amount*:</label>
-  <input type="number" id="afi05" name="esmF" style="background-color: #f0f6ed;"  placeholder="Amount" required>
+  <input type="number" id="afi05" name="esmF" style="background-color: #f0f6ed;"   placeholder="Amount" required>
 
   <label">Enter Narration if any:</label>
-  <input type="text" id="afi06" name="esmG" style="background-color: #f0f6ed;" placeholder="Narration">
+  <input type="text" id="afi06" name="esmG" style="background-color: #f0f6ed;" class="sctr" placeholder="Narration">
 
   <input type="submit" id="submitAFICMButton" value="Submit">
   <button type="button" id="openMODIFYBtn" style="border: none; color: #012458; font-weight: bold;  cursor: pointer; background-color: #fafafa; font-weight: bold;"> Click to Modify</button>
@@ -1118,3 +1118,119 @@ window.onload = async () => {
 
 <!-- ===================================  user login script stop hare ============================ -->
 
+
+<!-- ===== Note:  ========== Special carecter not allowd in input with max 20 tex script Start Here ======= class="sctr" ========= -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const MAX_LEN = 60;
+    const blockedPattern = /[\\\/"':;{}*]/;
+    const blockedGlobal = /[\\\/"':;{}*]/g;
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+
+    const activeGuards = new WeakSet();
+    const isSanitizing = new WeakSet();
+
+    function sanitizeInput(input, source) {
+      if (!input || !input.classList.contains("sctr")) return;
+      if (isSanitizing.has(input)) return;
+
+      isSanitizing.add(input);
+      try {
+        let current = input.value;
+        let hadBlocked = false;
+        let hadOverflow = false;
+
+        if (blockedPattern.test(current)) {
+          hadBlocked = true;
+          current = current.replace(blockedGlobal, "");
+        }
+
+        if (current.length > MAX_LEN) {
+          hadOverflow = true;
+          current = current.slice(0, MAX_LEN);
+        }
+
+        if (hadBlocked || hadOverflow) {
+          if (valueDescriptor && valueDescriptor.set) {
+            valueDescriptor.set.call(input, current);
+          } else {
+            input.value = current;
+          }
+          input.setAttribute("value", current);
+
+          if (hadBlocked) {
+            alert('Error (' + source + '): \\, /, ", \', :, ;,{},* allowed nahi hain. Text remove kar diya gaya hai.');
+          } else if (hadOverflow) {
+            alert('Error (' + source + '): Maximum 20 characters hi allowed hain.');
+          }
+        }
+      } finally {
+        isSanitizing.delete(input);
+      }
+    }
+
+    function attachGuard(input) {
+      if (activeGuards.has(input)) return;
+      activeGuards.add(input);
+
+      input.setAttribute("maxlength", String(MAX_LEN));
+
+      // 1. Kisi aur script/prompt se input.value = "..." set ho to pakde
+      if (valueDescriptor && valueDescriptor.set && valueDescriptor.get) {
+        Object.defineProperty(input, "value", {
+          configurable: true,
+          get: function () {
+            return valueDescriptor.get.call(this);
+          },
+          set: function (val) {
+            valueDescriptor.set.call(this, val);
+            sanitizeInput(this, "script/prompt");
+          }
+        });
+      }
+
+      // 2. Typing, autofill, paste, drop, change par check
+      ["input", "change", "paste", "drop", "blur"].forEach(function (evtName) {
+        input.addEventListener(evtName, function () {
+          const self = this;
+          setTimeout(function () {
+            sanitizeInput(self, evtName);
+          }, 0);
+        });
+      });
+
+      // 3. setAttribute("value", ...) ya external DOM mutation pakde
+      const attrObserver = new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+          if (m.type === "attributes" && m.attributeName === "value") {
+            sanitizeInput(input, "attribute");
+          }
+        });
+      });
+      attrObserver.observe(input, { attributes: true, attributeFilter: ["value"] });
+
+      // Initial value check
+      sanitizeInput(input, "init");
+    }
+
+    // Existing .sctr inputs
+    document.querySelectorAll("input.sctr").forEach(attachGuard);
+
+    // Agar baad me dynamically koi naya .sctr input add ho
+    const domObserver = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        m.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) {
+            if (node.matches && node.matches("input.sctr")) attachGuard(node);
+            if (node.querySelectorAll) {
+              node.querySelectorAll("input.sctr").forEach(attachGuard);
+            }
+          }
+        });
+      });
+    });
+    domObserver.observe(document.body, { childList: true, subtree: true });
+  });
+</script>
+
+<!-- ===== Note:  ========== Special carecter not allowd in input with max 20 tex script Stop Here =======  ========= -->
